@@ -1,0 +1,1 @@
+@if($d->hasPages())<div class="pager">@if($d->previousPageUrl())<a href="{{ $d->previousPageUrl() }}">← Sebelumnya</a>@endif<span class="muted">Hal {{ $d->currentPage() }} / {{ $d->lastPage() }}</span>@if($d->nextPageUrl())<a href="{{ $d->nextPageUrl() }}">Berikutnya →</a>@endif</div>@endif
