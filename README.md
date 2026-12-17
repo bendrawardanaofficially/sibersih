@@ -1,58 +1,131 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# SiBersih
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi web layanan publik yang transparan, akuntabel, dan bebas pungli.
 
-## About Laravel
+Warga bisa mengajukan permohonan layanan administrasi dan memantau prosesnya dengan kode lacak. Warga juga bisa melaporkan dugaan korupsi secara anonim, dan siapa pun bisa memeriksa bahwa catatan proses layanan tidak diubah diam-diam.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+> Karya untuk **Techcomfest 2027, Lomba Web Application**
+> Sub-Tema 1: *Smart Governance & Public Service*, mendukung **SDG 16** (Perdamaian, Keadilan, dan Kelembagaan yang Tangguh), target 16.5, 16.6, dan 16.10.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+🌐 **Demo:** https://wardanalecturer.biz.id/sibersih
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+---
 
-## Learning Laravel
+## Masalah yang dijawab
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+| Masalah di lapangan | Jawaban SiBersih |
+|---|---|
+| Warga tidak tahu sampai mana berkasnya diproses, sehingga muncul celah "uang pelicin" | Setiap permohonan punya **kode lacak** (`PRM-XXXXXXXX`) dan **tenggat SLA**. Status dan linimasanya bisa dicek publik tanpa login. |
+| Catatan proses bisa diubah atau dihapus oleh oknum | **Jejak audit berantai-hash (SHA-256).** Setiap catatan mengunci catatan sebelumnya, sehingga perubahan satu baris saja memutus rantai dan langsung terlihat di halaman Transparansi. |
+| Pelapor korupsi takut identitasnya terbongkar | **Pengaduan anonim**: tanpa akun, tanpa `user_id`, tanpa IP. Pelapor memantau tindak lanjut dengan kode `ADU-XXXXXXXX`. |
+| Kinerja layanan tidak terukur | **Pusat Transparansi** menampilkan rekap jumlah permohonan, keterlambatan dari SLA, ketepatan waktu, dan tindak lanjut pengaduan. Isinya hanya angka agregat, tanpa data pribadi. |
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Fitur
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+**Untuk warga**
+- Daftar dan masuk dengan NIK. NIK disimpan terenkripsi, dan keunikannya dicek lewat HMAC tanpa membuka NIK.
+- Mengajukan permohonan layanan (KTP-el, KK, Akta Kelahiran, NIB, Surat Domisili) dengan lampiran PDF/JPG/PNG.
+- Mengunggah berkas pelengkap saat petugas meminta kekurangan dokumen.
+- Melacak permohonan (`/lacak`) dan pengaduan (`/pengaduan/lacak`) dengan kode.
 
-## Agentic Development
+**Untuk petugas dan admin**
+- Status permohonan berjalan satu arah: `diajukan → diverifikasi → diproses → selesai/ditolak`, dengan tahap `perlu dilengkapi` sebelum verifikasi. Tahap yang sudah lewat tidak bisa dipilih lagi, dan status akhir mengunci permohonan.
+- Alasan wajib diisi saat permohonan ditolak atau diminta dilengkapi.
+- Admin menelaah dan menanggapi pengaduan anonim. Statusnya juga satu arah, dan penguncian baris mencegah dua admin bertabrakan.
+- Halaman audit memeriksa ulang seluruh rantai hash dari blok pertama.
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+**Keamanan**
+- Uraian permohonan dan pengaduan dienkripsi di database.
+- URL memakai kode lacak, bukan ID berurutan, untuk mencegah enumerasi.
+- Lampiran disimpan di luar folder publik dan hanya bisa diunduh pemiliknya atau petugas. Setiap akses lampiran ikut tercatat di audit.
+- Header keamanan: CSP ketat, `X-Frame-Options`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, dan HSTS di HTTPS.
+- Rate limiting untuk login, pendaftaran, pengaduan, dan pelacakan.
+- Relasi audit dikunci: permohonan yang sudah punya jejak audit tidak bisa dihapus.
+
+## Teknologi
+
+- **Laravel 13** (PHP ≥ 8.3), MySQL/MariaDB, atau SQLite untuk pengujian
+- Blade, CSS/JS murni di `public/assets`, Vite + Tailwind CSS 4
+- PHPUnit (6 berkas feature test)
+
+## Menjalankan secara lokal
+
+Prasyarat: PHP 8.3 atau lebih baru, Composer, Node.js, dan MySQL.
 
 ```bash
-composer require laravel/boost --dev
+git clone https://github.com/bendrawardanaofficially/sibersih.git
+cd sibersih
 
-php artisan boost:install
+composer install
+cp .env.example .env
+php artisan key:generate
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Atur koneksi database di `.env`:
 
-## Contributing
+```dotenv
+DB_CONNECTION=mysql
+DB_DATABASE=sibersih
+DB_USERNAME=root
+DB_PASSWORD=
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Lalu siapkan database dan aset frontend:
 
-## Code of Conduct
+```bash
+php artisan migrate --seed                          # tabel + layanan + akun admin/petugas
+php artisan db:seed --class=ContohDataSeeder        # opsional: data demo
+npm install && npm run build
+php artisan serve
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Buka http://localhost:8000.
 
-## Security Vulnerabilities
+### Akun bawaan (hanya untuk lokal)
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+`DatabaseSeeder` membuat dua akun dengan kata sandi `GantiSegera#2026`:
 
-## License
+| Peran | Email |
+|---|---|
+| Admin | `admin@sibersih.test` |
+| Petugas | `petugas@sibersih.test` |
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+> ⚠️ Kata sandi ini tercantum di kode sumber. **Wajib diganti** sebelum dipakai di server publik.
+
+Warga mendaftar sendiri lewat halaman `/daftar`.
+
+## Pengujian
+
+```bash
+php artisan test
+```
+
+Test menggunakan SQLite in-memory (lihat `phpunit.xml`), jadi tidak menyentuh database lokal. Cakupannya meliputi alur permohonan dan pengaduan, kelengkapan berkas, integritas rantai audit, halaman transparansi, header keamanan, dan seeder data contoh.
+
+## Struktur singkat
+
+```
+app/
+  Http/Controllers/   PublikController, PermohonanController, PengaduanController,
+                      TransparansiController, AuthController
+  Http/Middleware/    RoleMiddleware (warga/petugas/admin), SecurityHeaders
+  Models/             Permohonan, Pengaduan, LogAudit (rantai hash), Layanan, User, BerkasTambahan
+database/
+  migrations/         skema layanan, permohonan, pengaduan, log audit
+  seeders/            DatabaseSeeder (data inti), ContohDataSeeder (data demo)
+resources/views/      halaman Blade
+public/assets/        CSS, JS, font, dan gambar
+```
+
+## Halaman utama
+
+| URL | Akses | Isi |
+|---|---|---|
+| `/` | Publik | Beranda dan statistik layanan |
+| `/transparansi` | Publik | Integritas rantai audit dan rekap pengaduan |
+| `/lacak` | Publik | Lacak permohonan (`PRM-…`) |
+| `/pengaduan` | Publik | Kirim pengaduan anonim |
+| `/pengaduan/lacak` | Publik | Lacak pengaduan (`ADU-…`) |
+| `/permohonan` | Login | Daftar dan pengajuan permohonan |
+| `/admin/pengaduan` | Admin | Telaah dan tanggapi pengaduan |
+| `/admin/audit` | Admin | Jejak audit dan verifikasi rantai |
