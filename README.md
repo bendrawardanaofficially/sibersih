@@ -81,6 +81,17 @@ php artisan serve
 
 Buka http://localhost:8000.
 
+### Alternatif: impor dump SQL data demo
+
+Tanpa menjalankan migrasi dan seeder, database bisa diisi langsung dari [`database/sibersih_demo.sql`](database/sibersih_demo.sql). Isinya 7 akun, 9 permohonan, 4 pengaduan, dan 47 catatan audit, semuanya fiktif.
+
+```bash
+mysql -u root -p -e "CREATE DATABASE sibersih CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+mysql -u root -p sibersih < database/sibersih_demo.sql
+```
+
+Data terenkripsi (NIK dan uraian) hanya terbaca bila `APP_KEY` di `.env` sama dengan **APP_KEY demo** yang tertulis di bagian atas file dump. Key itu khusus demo dan tidak boleh dipakai di server produksi. Akun warga demo (`*@contoh.test`) memakai kata sandi `ContohWarga#2026`.
+
 ### Akun bawaan (hanya untuk lokal)
 
 `DatabaseSeeder` membuat dua akun dengan kata sandi `GantiSegera#2026`:
