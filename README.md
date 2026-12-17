@@ -129,3 +129,7 @@ public/assets/        CSS, JS, font, dan gambar
 | `/permohonan` | Login | Daftar dan pengajuan permohonan |
 | `/admin/pengaduan` | Admin | Telaah dan tanggapi pengaduan |
 | `/admin/audit` | Admin | Jejak audit dan verifikasi rantai |
+
+## Lisensi
+
+Dirilis di bawah [Lisensi MIT](LICENSE).
